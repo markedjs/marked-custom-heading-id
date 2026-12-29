@@ -16,4 +16,15 @@ describe('custom-heading-id', () => {
     marked.use(cusomtHeadingId());
     expect(marked.parse('# heading')).toBe('<h1>heading</h1>\n');
   });
+
+  test.each([
+    ['**bold** and `code` {#id}', '<strong>bold</strong> and <code>code</code>'],
+    ['[link](https://example.com) {#id}', '<a href="https://example.com">link</a>'],
+    ['a < b & c {#id}', 'a &lt; b &amp; c'],
+    ['{#id} *emphasis*', '<em>emphasis</em>'],
+    ['\\{#escaped} {#id}', '{#escaped}'],
+  ])('renders inline markdown: %s', (heading, html) => {
+    marked.use(cusomtHeadingId());
+    expect(marked.parse(`# ${heading}`)).toBe(`<h1 id="id">${html}</h1>\n`);
+  });
 });
