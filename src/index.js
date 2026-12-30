@@ -3,25 +3,34 @@ export default function customHeadingId() {
     useNewRenderer: true,
     renderer: {
       heading(text, depth) {
-        let source = text;
-        /* istanbul ignore else */
-        if (typeof text !== 'string') {
-          depth = text.depth;
-          source = text.text;
+        /* istanbul ignore if */
+        if (typeof text === 'string') {
+          const headingIdRegex = /(?: +|^)\{#([a-z][\w-]*)\}(?: +|$)/i;
+          const hasId = text.match(headingIdRegex);
+          if (!hasId) {
+            return false;
+          }
+          return `<h${depth} id="${hasId[1]}">${text.replace(headingIdRegex, '')}</h${depth}>\n`;
         }
-        const headingIdRegex = /(?: +|^)\{#([a-z][\w-]*)\}(?: +|$)/i;
-        const hasId = source.match(headingIdRegex);
-        if (!hasId) {
-          // fallback to original heading renderer
-          return false;
+
+        const tokens = text.tokens;
+        for (let i = 0; i < tokens.length; i++) {
+          const token = tokens[i];
+          if (token.type !== 'text') {
+            continue;
+          }
+          const start = i === 0 ? '(?: +|^)' : ' +';
+          const end = i === tokens.length - 1 ? '(?: +|$)' : ' +';
+          const tokenRegex = new RegExp(`${start}\\{#([a-z][\\w-]*)\\}${end}`, 'i');
+          const hasId = token.text.match(tokenRegex);
+          if (hasId) {
+            const newTokens = tokens.slice();
+            newTokens[i] = { ...token, text: token.text.replace(tokenRegex, '') };
+            return `<h${text.depth} id="${hasId[1]}">${this.parser.parseInline(newTokens)}</h${text.depth}>\n`;
+          }
         }
-        /* istanbul ignore else */
-        if (typeof text !== 'string') {
-          text = this.parser.parseInline(text.tokens);
-        }
-        // find this id again, because an escaped `\{#id}` looks the same once it is rendered
-        const customIdRegex = new RegExp(`(?: +|^)\\{#${hasId[1]}\\}(?: +|$)`);
-        return `<h${depth} id="${hasId[1]}">${text.replace(customIdRegex, '')}</h${depth}>\n`;
+        // fallback to original heading renderer
+        return false;
       },
     },
   };

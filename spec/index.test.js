@@ -27,4 +27,13 @@ describe('custom-heading-id', () => {
     marked.use(cusomtHeadingId());
     expect(marked.parse(`# ${heading}`)).toBe(`<h1 id="id">${html}</h1>\n`);
   });
+
+  test.each([
+    ['\\{#escaped}', '<h1>{#escaped}</h1>'],
+    ['\\{#id} heading {#id}', '<h1 id="id">{#id} heading</h1>'],
+    ['`foo {#id} bar`', '<h1><code>foo {#id} bar</code></h1>'],
+  ])('preserves literal ids: %s', (heading, html) => {
+    marked.use(cusomtHeadingId());
+    expect(marked.parse(`# ${heading}`)).toBe(`${html}\n`);
+  });
 });
