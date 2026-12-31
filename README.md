@@ -4,6 +4,8 @@ Specify a custom heading id in headings with the [Markdown Extended Syntax](http
 
 The heading will be rendered with the string between `{#` and `}`
 
+The `{#custom-id}` must be at the beginning or end of the heading, separated from the rest of the heading by a space.
+
 The id must be a valid id with the following criteria:
 
   - Must start with a letter (`A-Z`, `a-z`)

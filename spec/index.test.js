@@ -36,4 +36,24 @@ describe('custom-heading-id', () => {
     marked.use(cusomtHeadingId());
     expect(marked.parse(`# ${heading}`)).toBe(`${html}\n`);
   });
+
+  test.each([
+    ['{#id}', ''],
+    ['{#id} heading', 'heading'],
+    ['{#foo} heading {#id}', '{#foo} heading'],
+  ])('matches an id at the beginning or end: %s', (heading, html) => {
+    marked.use(cusomtHeadingId());
+    expect(marked.parse(`# ${heading}`)).toBe(`<h1 id="id">${html}</h1>\n`);
+  });
+
+  test.each([
+    ['', ''],
+    ['foo {#id} bar', 'foo {#id} bar'],
+    ['**foo** {#id} **bar**', '<strong>foo</strong> {#id} <strong>bar</strong>'],
+    ['**bold**{#id}', '<strong>bold</strong>{#id}'],
+    ['{#id}*emphasis*', '{#id}<em>emphasis</em>'],
+  ])('ignores ids anywhere else: %s', (heading, html) => {
+    marked.use(cusomtHeadingId());
+    expect(marked.parse(`# ${heading}`)).toBe(`<h1>${html}</h1>\n`);
+  });
 });
